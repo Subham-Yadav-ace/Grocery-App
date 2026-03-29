@@ -46,12 +46,12 @@ fun ProductCard(
     ) {
         Column(modifier = Modifier.padding(11.dp)) {
 
-            // Emoji product image
-            Text(
-                text = product.emoji,
-                fontSize = 46.sp,
+            // Product image (rendered from base64)
+            Base64Image(
+                base64 = product.imageBase64,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(70.dp)
                     .padding(bottom = 3.dp)
             )
 

@@ -1,6 +1,7 @@
 package com.freshcart.grocery.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -14,15 +15,19 @@ import com.freshcart.grocery.ui.screens.OrderConfirmationScreen
 import com.freshcart.grocery.ui.screens.ProductListScreen
 import com.freshcart.grocery.ui.screens.SplashScreen
 import com.freshcart.grocery.viewmodel.CartViewModel
+import com.freshcart.grocery.viewmodel.ProductViewModel
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     cartViewModel: CartViewModel
 ) {
+    // Shared ProductViewModel — scoped to the NavGraph host
+    val productViewModel: ProductViewModel = viewModel()
+
     NavHost(
         navController = navController,
-        startDestination = Routes.SPLASH   // App always starts at Splash
+        startDestination = Routes.SPLASH
     ) {
 
         // ── Splash ───────────────────────────────────────
@@ -33,8 +38,9 @@ fun NavGraph(
         // ── Home ─────────────────────────────────────────
         composable(Routes.HOME) {
             HomeScreen(
-                navController  = navController,
-                cartViewModel  = cartViewModel
+                navController    = navController,
+                cartViewModel    = cartViewModel,
+                productViewModel = productViewModel
             )
         }
 
@@ -43,7 +49,7 @@ fun NavGraph(
             CategoryScreen(navController = navController)
         }
 
-        // ── Product List (receives categoryName argument) ─
+        // ── Product List ──────────────────────────────────
         composable(
             route = Routes.PRODUCT_LIST,
             arguments = listOf(
@@ -52,9 +58,10 @@ fun NavGraph(
         ) { backStackEntry ->
             val categoryName = backStackEntry.arguments?.getString("categoryName") ?: ""
             ProductListScreen(
-                navController  = navController,
-                categoryName   = categoryName,
-                cartViewModel  = cartViewModel
+                navController    = navController,
+                categoryName     = categoryName,
+                cartViewModel    = cartViewModel,
+                productViewModel = productViewModel
             )
         }
 

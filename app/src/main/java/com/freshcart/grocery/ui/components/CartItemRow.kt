@@ -58,7 +58,10 @@ fun CartItemRow(
                 .padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = cartItem.product.emoji, fontSize = 42.sp)
+            Base64Image(
+                base64 = cartItem.product.imageBase64,
+                modifier = Modifier.size(42.dp)
+            )
 
             Spacer(modifier = Modifier.width(11.dp))
 

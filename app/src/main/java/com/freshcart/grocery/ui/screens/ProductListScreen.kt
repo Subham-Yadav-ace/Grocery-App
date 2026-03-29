@@ -26,18 +26,19 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,23 +47,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.freshcart.grocery.data.getProductsByCategory
 import com.freshcart.grocery.model.Product
 import com.freshcart.grocery.navigation.Routes
+import com.freshcart.grocery.ui.components.Base64Image
 import com.freshcart.grocery.ui.theme.Green500
 import com.freshcart.grocery.ui.theme.Orange500
 import com.freshcart.grocery.ui.theme.Surface
 import com.freshcart.grocery.ui.theme.TextSecondary
 import com.freshcart.grocery.viewmodel.CartViewModel
+import com.freshcart.grocery.viewmodel.ProductViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductListScreen(
     navController: NavController,
     categoryName: String,
-    cartViewModel: CartViewModel
+    cartViewModel: CartViewModel,
+    productViewModel: ProductViewModel
 ) {
-    val products = getProductsByCategory(categoryName)
+    val allProducts by productViewModel.products.collectAsState()
+    val isLoading   by productViewModel.isLoading.collectAsState()
+
+    // All products are from the API with no category — show all when tapping any category
+    val products = allProducts
 
     Scaffold(
         topBar = {
@@ -80,7 +87,6 @@ fun ProductListScreen(
                     }
                 },
                 actions = {
-                    // Cart icon with badge
                     IconButton(onClick = { navController.navigate(Routes.CART) }) {
                         BadgedBox(
                             badge = {
@@ -109,32 +115,46 @@ fun ProductListScreen(
         containerColor = Color.White
     ) { innerPadding ->
 
-        if (products.isEmpty()) {
-            // Empty state
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "No products found in this category",
-                    color = TextSecondary
-                )
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Green500)
+                }
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(products) { product ->
-                    ProductListItem(
-                        product = product,
-                        cartViewModel = cartViewModel
+
+            products.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No products found",
+                        color = TextSecondary
                     )
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(products) { product ->
+                        ProductListItem(
+                            product = product,
+                            cartViewModel = cartViewModel
+                        )
+                    }
                 }
             }
         }
@@ -162,8 +182,11 @@ private fun ProductListItem(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Emoji image
-            Text(text = product.emoji, fontSize = 52.sp)
+            // Product image from base64
+            Base64Image(
+                base64 = product.imageBase64,
+                modifier = Modifier.size(58.dp)
+            )
 
             Spacer(modifier = Modifier.width(14.dp))
 
@@ -194,7 +217,6 @@ private fun ProductListItem(
 
             // Add button OR quantity stepper
             if (!inCart) {
-                // Simple Add button
                 Button(
                     onClick = { cartViewModel.addToCart(product) },
                     colors = ButtonDefaults.buttonColors(containerColor = Green500),
@@ -204,14 +226,11 @@ private fun ProductListItem(
                     Text("Add", color = Color.White, fontSize = 13.sp)
                 }
             } else {
-                // Quantity stepper: [ - ]  2  [ + ]
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FilledIconButton(
                         onClick = { cartViewModel.decreaseQuantity(product) },
                         modifier = Modifier.size(30.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = Green500
-                        )
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Green500)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
@@ -231,9 +250,7 @@ private fun ProductListItem(
                     FilledIconButton(
                         onClick = { cartViewModel.increaseQuantity(product) },
                         modifier = Modifier.size(30.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = Green500
-                        )
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Green500)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
