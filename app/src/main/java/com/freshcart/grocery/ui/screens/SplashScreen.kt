@@ -24,8 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import com.freshcart.grocery.navigation.Routes
+import com.freshcart.grocery.GroceryApplication
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.delay
 
 @Composable
@@ -41,13 +44,23 @@ fun SplashScreen(navController: NavController) {
         label = "splash_fade"
     )
 
+    val context = LocalContext.current
+    val tokenManager = (context.applicationContext as GroceryApplication).tokenManager
+
     // Side-effect: runs once when the composable enters the screen
     LaunchedEffect(Unit) {
         visible = true          // trigger fade-in
         delay(2000)             // stay on screen for 2 seconds total
-        // Navigate to Home and remove Splash from back-stack
-        navController.navigate(Routes.HOME) {
-            popUpTo(Routes.SPLASH) { inclusive = true }
+        
+        val token = tokenManager.accessToken.firstOrNull()
+        if (!token.isNullOrEmpty()) {
+            navController.navigate(Routes.HOME) {
+                popUpTo(Routes.SPLASH) { inclusive = true }
+            }
+        } else {
+            navController.navigate(Routes.LOGIN) {
+                popUpTo(Routes.SPLASH) { inclusive = true }
+            }
         }
     }
 

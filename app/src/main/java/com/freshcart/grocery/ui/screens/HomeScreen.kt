@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,9 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.freshcart.grocery.data.sampleCategories
 import com.freshcart.grocery.navigation.Routes
-import com.freshcart.grocery.ui.components.CategoryCard
 import com.freshcart.grocery.ui.components.ProductCard
 import com.freshcart.grocery.ui.components.SearchBar
 import com.freshcart.grocery.ui.theme.Green500
@@ -60,9 +59,18 @@ fun HomeScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
+    // Fetch products when HomeScreen first appears (tokens are already saved by now)
     val allProducts by productViewModel.products.collectAsState()
     val isLoading   by productViewModel.isLoading.collectAsState()
     val error       by productViewModel.error.collectAsState()
+
+    LaunchedEffect(Unit) {
+        if (allProducts.isEmpty() && error == null && !isLoading) {
+            productViewModel.fetchProducts()
+        }
+    }
+
+
 
     val displayedProducts = remember(searchQuery, allProducts) {
         if (searchQuery.isBlank()) allProducts
@@ -157,27 +165,6 @@ fun HomeScreen(
                     // Promo Banner
                     if (searchQuery.isBlank()) {
                         item { PromoBanner() }
-                    }
-
-                    // Categories Row
-                    if (searchQuery.isBlank()) {
-                        item {
-                            SectionTitle("Categories")
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(sampleCategories) { category ->
-                                    CategoryCard(
-                                        category = category,
-                                        onClick = {
-                                            navController.navigate(Routes.productList(category.name))
-                                        }
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
                     }
 
                     // Products section title

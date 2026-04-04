@@ -5,7 +5,5 @@ import retrofit2.http.Header
 
 interface ProductApiService {
     @GET("products")
-    suspend fun getProducts(
-        @Header("Authorization") authorization: String
-    ): List<ApiProduct>
+    suspend fun getProducts(): List<ApiProduct>
 }

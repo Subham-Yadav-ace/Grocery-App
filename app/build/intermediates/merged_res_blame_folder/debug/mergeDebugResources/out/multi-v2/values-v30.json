@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.freshcart.grocery.app-mergeDebugResources-51:/values-v30/values-v30.xml",
+            "outputFile": "com.freshcart.grocery.app-mergeDebugResources-53:/values-v30/values-v30.xml",
             "map": [
                 {
-                    "source": "/home/subham-yadav/.gradle/caches/8.13/transforms/28ebdc6c6b5f004de06bd7125a9f0379/transformed/material3-release/res/values-v30/values-v30.xml",
+                    "source": "/home/subham-yadav/.gradle/caches/8.13/transforms/af5e67650d22503dfe4d914767f3be39/transformed/material3-release/res/values-v30/values-v30.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

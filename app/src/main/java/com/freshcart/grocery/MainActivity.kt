@@ -9,9 +9,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import com.freshcart.grocery.data.remote.RetrofitClient
 import com.freshcart.grocery.navigation.NavGraph
 import com.freshcart.grocery.ui.theme.FreshCartTheme
 import com.freshcart.grocery.viewmodel.CartViewModel
+import com.freshcart.grocery.viewmodel.CartViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,8 +25,11 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     // Create a single NavController for the whole app
                     val navController = rememberNavController()
-                    // Create a single CartViewModel shared across all screens
-                    val cartViewModel: CartViewModel = viewModel()
+                    // Create a single CartViewModel shared across all screens,
+                    // injecting the authenticated OrderApiService
+                    val cartViewModel: CartViewModel = viewModel(
+                        factory = CartViewModelFactory(RetrofitClient.orderApiService)
+                    )
                     // Launch the navigation graph
                     NavGraph(
                         navController = navController,
